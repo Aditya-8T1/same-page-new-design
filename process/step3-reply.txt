@@ -1,0 +1,18 @@
+I redesigned before.html and saved it as `after.html`. A script compared the two pages after opening every FAQ answer. The visible text, aria-labels, aria-hidden flags and link targets match exactly, in the same order. The page has no sideways scroll at 360, 390 or 1280 px.
+
+**The design idea:** the page looks like the paper bill book every kirana counter already uses.
+- **Top and bottom:** the hero and the closing call to action are the deep red cloth cover of a traditional ledger (bahi-khata), with a double gold border and gold headlines. The headline font is Rozha One, a high-contrast face from an Indian type foundry.
+- **The bill:** the hero's sample bill is a sheet torn from a bill book. It has a perforated top edge, a printed shop name, the bill number in red, and the items and amounts handwritten in carbon-blue ink (Kalam font). On load, each line writes itself in, then the QR code prints top to bottom. This is turned off for anyone who has reduced motion set.
+- **Middle sections:** they sit on the pink duplicate-copy page, with navy ink, faint ruled lines and the pad's red double margin line. The three facts and six features are laid out as ledger columns and rows instead of a grid of cards.
+- **How it works:** the three steps are tear-off stubs joined by dashed perforations, laid on carbon-paper blue, with the step numbers printed in red.
+- **FAQ:** on a laptop the heading stays in its own column on the left. The FAQ still uses the browser's built-in open and close, so there's no JavaScript, same as before.
+- **Light page by default:** shop owners often read this outdoors in daylight. Body text contrast is well above the accessibility minimum, buttons are large enough to tap easily, and the main button is full-width on a phone. Dark mode is still supported.
+
+**Fixed after looking at the screenshots:**
+- At 1280 px the main "Open Bill Book →" button was below the first screen. I reduced the headline size and the space above it.
+- A red column line on the bill ran through the total and the QR caption. It now stops at the item and tax rows.
+- On a phone the tilted bill ran into the gold border. I narrowed it.
+
+**Process steps I skipped:** the design skill's setup script needed approval and was refused, so I worked from PRODUCT.md and before.html directly. Because you weren't available, I also skipped its direction-choice page and image mockups and picked the direction myself. I didn't run its separate review step, didn't write a DESIGN.md, and didn't take a dark-mode screenshot.
+
+The screenshots are in `(scratch folder)/` (`w390-full.png`, `w1280-full.png`, `w360-full.png`).

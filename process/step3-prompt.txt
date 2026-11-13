@@ -1,0 +1,8 @@
+/impeccable Redesign before.html and save the result as after.html.
+
+Rules:
+- The words stay exactly the same. Every piece of visible text in before.html appears in after.html, in the same order, and nothing is added or removed: no new headings, labels, numbers, taglines or symbols read as text. Alt text, aria-labels and link targets stay the same too. Only the design changes: layout, type, colour, spacing, imagery made from CSS/SVG, and motion.
+- It must work well on a phone (360 to 430 px wide) as well as a laptop.
+- One self-contained HTML file: inline CSS, Google Fonts allowed, JavaScript only for the same behaviour before.html already has.
+- I can't answer questions while you work. PRODUCT.md has the product context.
+- Before you finish, look at after.html at 390 px and 1280 px wide (Playwright works: require('playwright'), chromium.launch()) and fix what you see.

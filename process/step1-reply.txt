@@ -1,0 +1,18 @@
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+I built the page and saved it as `/home/claude/same-page/step1/before.html`. It's a single file: all the styles and icons are inside it, and only the fonts load from Google Fonts. I haven't opened it in a browser, so it's worth a quick look on a phone.
+
+It has these sections, in order:
+
+- **Top section:** a headline with a short explanation, an "Open Bill Book" button, and a sample bill. The sample shows items, GST at 5%, the total and a UPI QR code.
+- **What is Bill Book?:** says it's free, works without internet and keeps all data on the phone with no account. It also says you made it.
+- **Features:** six cards covering the item list, bills in a few taps with GST, the UPI QR for the exact amount, sharing on WhatsApp, today's and this month's sales, and installing it like an app.
+- **How it works:** three numbered steps: add your items, make the bill, get paid.
+- **Common questions:** six questions that open and close when tapped. They cover whether it's free, sign-up, offline use, where data is stored, whether you need the Play Store, and which UPI apps work.
+- **Closing button and footer:** both link to https://bill-book-jade.vercel.app. There's also an "Open app" button in the header.
+
+The layout works on phone screens and switches to dark colours when the phone is in dark mode.
+
+A few things to check:
+- **Sample bill:** the shop name ("Sharma General Store"), the items, the prices and the 5% GST rate are made up. The QR code is just a picture and can't be scanned.
+- **Offline answer:** the FAQ says it works offline "once you have opened it", meaning it has to be loaded once with internet. Change that if it's wrong.
+- **Data answer:** the FAQ says "Nothing is sent to a server". I took that from "all data stays on the phone", so make sure it's true.

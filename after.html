@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Book – Free billing app for small shops</title>
+<meta name="description" content="Bill Book is a free billing app for small shops in India. Make GST bills in a few taps, show a UPI QR code for the exact amount, and share bills on WhatsApp. Works offline, no sign-up.">
+<meta name="theme-color" content="#9e1528">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ledger cover: madder bookcloth, gold-leaf print */
+    --cloth: #9e1528;
+    --cloth-deep: #7a0d1d;
+    --spine: #560916;
+    --gold: #ffc531;
+    --gold-deep: #e09a00;
+    --gold-line: rgba(255, 197, 49, .7);
+    --gold-line-soft: rgba(255, 197, 49, .42);
+    --on-cloth: #fff1ec;
+    --on-cloth-soft: #fbd3d3;
+
+    /* duplicate-copy sheet: pink paper, printer's navy ink */
+    --paper: #fbe5e5;
+    --paper-hi: #fff6f4;
+    --ink: #1b2360;
+    --ink-soft: #464c7e;
+    --rule: rgba(39, 58, 160, .11);
+    --rule-strong: rgba(27, 35, 96, .24);
+    --margin: #d23545;
+    --red-ink: #b81f31;
+
+    /* carbon paper */
+    --carbon: #222a79;
+    --carbon-deep: #181e62;
+
+    /* the bill itself is always a printed white sheet */
+    --sheet: #fffdfa;
+    --sheet-ink: #1b2360;
+    --hand: #2433a6;
+
+    --shadow-sheet: 0 2px 3px rgba(40, 6, 12, .2), 0 22px 44px -10px rgba(40, 6, 12, .55);
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    --frame: 10px;
+  }
+  @media (min-width: 720px) { :root { --frame: 18px; } }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --cloth: #7f1022;
+      --cloth-deep: #5f0a18;
+      --spine: #2b0710;
+      --paper: #191833;
+      --paper-hi: #201e3e;
+      --ink: #f3e8ec;
+      --ink-soft: #c2bdd8;
+      --rule: rgba(190, 200, 255, .07);
+      --rule-strong: rgba(220, 220, 255, .2);
+      --margin: #e0505e;
+      --red-ink: #ff8893;
+      --carbon: #11143f;
+      --carbon-deep: #0c0e30;
+    }
+  }
+  :root[data-theme="dark"] {
+    --cloth: #7f1022;
+    --cloth-deep: #5f0a18;
+    --spine: #2b0710;
+    --paper: #191833;
+    --paper-hi: #201e3e;
+    --ink: #f3e8ec;
+    --ink-soft: #c2bdd8;
+    --rule: rgba(190, 200, 255, .07);
+    --rule-strong: rgba(220, 220, 255, .2);
+    --margin: #e0505e;
+    --red-ink: #ff8893;
+    --carbon: #11143f;
+    --carbon-deep: #0c0e30;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-color: var(--cloth) var(--paper); }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.6 Hind, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--gold); color: #1b2360; }
+  h1, h2, h3 { margin: 0; text-wrap: balance; }
+  h1, h2 { font-family: "Rozha One", Georgia, serif; font-weight: 400; line-height: 1.04; letter-spacing: -0.01em; }
+  h3 { font-family: Hind, sans-serif; font-weight: 700; line-height: 1.25; }
+  p { text-wrap: pretty; }
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 3px solid var(--margin); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  @media (min-width: 720px) { .wrap { padding: 0 48px; } }
+
+  /* ---------- Cover: header + hero share one bookcloth with a gold-ruled frame ---------- */
+  header, .hero {
+    position: relative; isolation: isolate;
+    background-color: var(--cloth);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+    color: var(--on-cloth);
+  }
+  header::before, header::after, .hero::before, .hero::after {
+    content: ""; position: absolute; pointer-events: none; z-index: -1;
+  }
+  header::before { top: var(--frame); left: var(--frame); right: var(--frame); bottom: 0; border: 1px solid var(--gold-line); border-bottom: 0; border-radius: 3px 3px 0 0; }
+  header::after { top: calc(var(--frame) + 5px); left: calc(var(--frame) + 5px); right: calc(var(--frame) + 5px); bottom: 0; border: 1px solid var(--gold-line-soft); border-bottom: 0; }
+  .hero::before { top: 0; left: var(--frame); right: var(--frame); bottom: var(--frame); border: 1px solid var(--gold-line); border-top: 0; border-radius: 0 0 3px 3px;
+    background: radial-gradient(90% 70% at 100% 100%, rgba(60, 0, 10, .35), transparent 70%); }
+  .hero::after { top: 0; left: calc(var(--frame) + 5px); right: calc(var(--frame) + 5px); bottom: calc(var(--frame) + 5px); border: 1px solid var(--gold-line-soft); border-top: 0; }
+
+  header { padding: 30px 0 0; }
+  @media (min-width: 720px) { header { padding-top: 44px; } }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+    font-family: "Rozha One", Georgia, serif; font-size: 26px; line-height: 1;
+    text-decoration: none; color: var(--gold);
+  }
+  .logo {
+    width: 38px; height: 38px; border-radius: 5px;
+    background: var(--gold); color: var(--cloth-deep);
+    display: grid; place-items: center; font: 400 23px/1 "Rozha One", Georgia, serif; padding-top: 3px;
+    box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 3px var(--cloth-deep);
+  }
+  nav { display: flex; align-items: center; }
+  nav a { text-decoration: none; color: var(--on-cloth-soft); font-weight: 500; font-size: 16px; margin-left: 26px; }
+  nav a:not(.btn):hover { color: var(--gold); text-decoration: underline; }
+  @media (max-width: 760px) { nav .hide-sm { display: none; } }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 58px; padding: 15px 30px 13px;
+    background: var(--gold); color: #1b2360;
+    font: 700 19px/1.1 Hind, sans-serif; text-decoration: none;
+    border-radius: 5px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 3px 0 var(--gold-deep), 0 12px 24px -8px rgba(40,4,10,.6);
+    transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out), background-color .2s;
+  }
+  .btn:hover { transform: translateY(-2px); background: #ffd25a; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 5px 0 var(--gold-deep), 0 18px 30px -10px rgba(40,4,10,.65); }
+  .btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 1px 0 var(--gold-deep), 0 4px 10px -4px rgba(40,4,10,.5); }
+  header .btn:focus-visible, .hero .btn:focus-visible, .final .btn:focus-visible, header a:focus-visible { outline-color: var(--paper-hi); }
+  .btn.small { min-height: 44px; padding: 11px 18px 9px; font-size: 16px; margin-left: 30px; }
+  @media (max-width: 760px) { .btn.small { margin-left: 0; } }
+
+  .hero { padding: 48px 0 84px; }
+  @media (min-width: 960px) { .hero { padding: 52px 0 112px; } }
+  .hero .wrap { display: grid; grid-template-columns: 1fr; gap: 56px; align-items: center; }
+  @media (min-width: 960px) { .hero .wrap { grid-template-columns: minmax(0, 1.22fr) minmax(0, .78fr); gap: 56px; } }
+
+  .tag {
+    display: inline-block; font-size: 15px; font-weight: 600; letter-spacing: .02em; line-height: 1.3;
+    color: var(--gold); padding: 7px 13px 5px;
+    border: 1.5px solid currentColor; border-radius: 2px;
+    box-shadow: 0 0 0 3px var(--cloth), 0 0 0 4px var(--gold-line-soft);
+    margin: 0 4px 24px;
+  }
+  .hero h1 { font-size: clamp(44px, 11.2vw, 78px); color: var(--on-cloth); }
+  .hero h1 em { font-style: normal; color: var(--gold); display: block; }
+  .hero p.lead { font-size: clamp(18px, 2vw, 21px); line-height: 1.55; color: var(--on-cloth-soft); margin: 26px 0 34px; max-width: 31em; }
+  .hero .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .hero .note { font-size: 16px; line-height: 1.45; color: var(--on-cloth-soft); max-width: 17em; }
+  @media (max-width: 520px) {
+    .hero .cta-row .btn { width: 100%; }
+    .hero .note { max-width: none; text-align: center; width: 100%; }
+  }
+
+  /* ---------- The bill: a sheet torn from a bill book ---------- */
+  .bill-holder { position: relative; display: grid; justify-items: center; }
+  @media (max-width: 520px) { .bill-holder { padding: 0 10px; } .receipt { padding-left: 18px; padding-right: 18px; } .receipt hr { margin-left: -18px; margin-right: -18px; } .receipt .row span:last-child { width: 84px; } }
+  .receipt {
+    position: relative; width: 100%; max-width: 380px;
+    background-color: var(--sheet); color: var(--sheet-ink);
+    padding: 38px 24px 26px;
+    font-family: Hind, sans-serif; font-size: 15px; line-height: 1.5;
+    box-shadow: var(--shadow-sheet);
+    transform: rotate(-2.2deg);
+    border-radius: 0 0 3px 3px;
+  }
+  .receipt::before {
+    /* perforated tear edge */
+    content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 10px;
+    background: radial-gradient(circle at 5px 5px, var(--cloth) 3px, transparent 3.6px) 0 0 / 10px 10px repeat-x;
+  }
+  .receipt::after {
+    content: ""; position: absolute; left: 14px; right: 14px; top: 18px;
+    border-top: 1px dashed rgba(27,35,96,.3);
+  }
+  .receipt .shop { font: 400 24px/1.1 "Rozha One", Georgia, serif; text-align: center; }
+  .receipt .date {
+    text-align: center; color: var(--margin); font-weight: 700; font-size: 14px; letter-spacing: .08em;
+    margin: 6px 0 12px;
+  }
+  .receipt hr { border: 0; height: 4px; border-top: 1px solid rgba(27,35,96,.55); border-bottom: 1px solid rgba(27,35,96,.55); margin: 6px -24px 4px; }
+  .receipt .row {
+    display: flex; justify-content: space-between; gap: 10px;
+    min-height: 36px; align-items: baseline; padding-top: 6px;
+    border-bottom: 1px solid rgba(39,58,160,.15);
+  }
+  .receipt .row:has(+ hr), .receipt .row.total { border-bottom: 0; }
+  .receipt .row span:last-child { width: 96px; text-align: right; flex: none; align-self: stretch; }
+  .receipt .row:not(.total) span:last-child { border-left: 1px solid rgba(210,53,69,.5); }
+  .receipt .row:not(.dim):not(.total) { font: 400 19px/1.3 Kalam, cursive; color: var(--hand); }
+  .receipt .row.dim { color: #50568a; font-size: 15px; }
+  .receipt .row.dim span:last-child { font: 400 17px/1.3 Kalam, cursive; color: var(--hand); }
+  .receipt .row.total { font-weight: 700; font-size: 18px; min-height: 42px; }
+  .receipt .row.total span:last-child { font: 700 25px/1.2 Kalam, cursive; color: var(--hand); }
+  .receipt .qr {
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px;
+    margin: 12px -8px 0; padding: 14px;
+    border: 1.5px dashed rgba(27,35,96,.35); border-radius: 3px;
+  }
+  .receipt .qr svg { width: 104px; height: 104px; color: #111536; display: block; }
+  .receipt .qr small { color: var(--sheet-ink); font-size: 15px; font-weight: 600; line-height: 1.4; }
+
+  /* Signature moment: the bill tears in and is written out line by line */
+  @media (prefers-reduced-motion: no-preference) {
+    .receipt { animation: tear-in 1s var(--ease-out) .1s both; }
+    .receipt > .row span { animation: write .5s cubic-bezier(.45, 0, .2, 1) both; }
+    .receipt > .row:nth-of-type(3) span:first-child { animation-delay: .55s; }
+    .receipt > .row:nth-of-type(3) span:last-child  { animation-delay: .8s; }
+    .receipt > .row:nth-of-type(4) span:first-child { animation-delay: .95s; }
+    .receipt > .row:nth-of-type(4) span:last-child  { animation-delay: 1.2s; }
+    .receipt > .row:nth-of-type(5) span:first-child { animation-delay: 1.35s; }
+    .receipt > .row:nth-of-type(5) span:last-child  { animation-delay: 1.6s; }
+    .receipt > .row:nth-of-type(6) span:first-child { animation-delay: 1.8s; }
+    .receipt > .row:nth-of-type(6) span:last-child  { animation-delay: 1.9s; }
+    .receipt > .row:nth-of-type(7) span:first-child { animation-delay: 2s; }
+    .receipt > .row:nth-of-type(7) span:last-child  { animation-delay: 2.1s; }
+    .receipt > .row:nth-of-type(8) span:first-child { animation-delay: 2.3s; }
+    .receipt > .row:nth-of-type(8) span:last-child  { animation-delay: 2.45s; animation-duration: .7s; }
+    .receipt .qr svg { animation: print .9s steps(21, end) 2.9s both; }
+  }
+  @keyframes tear-in {
+    from { transform: translateY(32px) rotate(4deg); opacity: 0; }
+    to { transform: rotate(-2.2deg); opacity: 1; }
+  }
+  @keyframes write {
+    from { clip-path: inset(-8px 100% -8px 0); }
+    to { clip-path: inset(-8px -4px -8px 0); }
+  }
+  @keyframes print {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+  }
+
+  /* ---------- Ruled paper sections ---------- */
+  section { padding: 76px 0; position: relative; }
+  @media (min-width: 960px) { section { padding: 116px 0; } }
+  .about, .faq {
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 33px, var(--rule) 33px 34px);
+  }
+  .about::before, .faq::before, .features::before {
+    /* the pad's red double margin */
+    content: ""; position: absolute; top: 0; bottom: 0;
+    left: max(8px, calc(50% - 560px + 22px)); width: 5px;
+    border-left: 1px solid var(--margin); border-right: 1px solid var(--margin);
+    opacity: .55; pointer-events: none;
+  }
+  @media (min-width: 720px) { .about::before, .faq::before, .features::before { left: max(18px, calc(50% - 560px + 20px)); } }
+  .section-head { max-width: 38em; margin-bottom: 48px; }
+  .section-head h2 { font-size: clamp(40px, 6.4vw, 66px); color: var(--ink); }
+  .section-head p { color: var(--ink-soft); margin: 18px 0 0; font-size: clamp(18px, 1.8vw, 20px); line-height: 1.6; max-width: 36em; }
+
+  /* About: facts as ledger columns */
+  .about .facts {
+    display: grid; grid-template-columns: 1fr;
+    border-top: 3px double var(--rule-strong); border-bottom: 3px double var(--rule-strong);
+  }
+  @media (min-width: 760px) { .about .facts { grid-template-columns: repeat(3, 1fr); } }
+  .fact { padding: 22px 0 24px; }
+  .fact + .fact { border-top: 1px solid var(--rule-strong); }
+  @media (min-width: 760px) {
+    .fact { padding: 30px 28px 34px; }
+    .fact:first-child { padding-left: 0; }
+    .fact + .fact { border-top: 0; border-left: 1px solid var(--rule-strong); }
+  }
+  .fact strong { display: block; font: 400 clamp(26px, 2.6vw, 31px)/1.12 "Rozha One", Georgia, serif; color: var(--red-ink); margin-bottom: 8px; }
+  .fact span { color: var(--ink-soft); font-size: 17px; }
+
+  /* Features: a two-column ledger of entries */
+  .features { background-color: var(--paper-hi); border-top: 1px solid var(--rule-strong); }
+  .features .grid { display: grid; grid-template-columns: 1fr; border-top: 2px solid var(--ink); }
+  @media (min-width: 760px) {
+    .features .grid { grid-template-columns: 1fr 1fr; }
+    .features .card:nth-child(odd) { padding-right: 36px; border-right: 1px solid var(--rule-strong); }
+    .features .card:nth-child(even) { padding-left: 36px; }
+  }
+  .card {
+    display: grid; grid-template-columns: 52px 1fr; column-gap: 18px; align-items: start;
+    padding: 26px 0 28px; border-bottom: 1px solid var(--rule-strong);
+  }
+  .card .icon {
+    grid-row: span 2; width: 52px; height: 52px; border-radius: 50%;
+    color: var(--red-ink); display: grid; place-items: center;
+    border: 1.5px solid currentColor;
+    box-shadow: inset 0 0 0 4px var(--paper-hi), inset 0 0 0 5px color-mix(in srgb, currentColor 30%, transparent);
+  }
+  .card .icon svg { width: 24px; height: 24px; }
+  .card h3 { font-size: 21px; margin: 4px 0 6px; color: var(--ink); }
+  .card p { margin: 0; color: var(--ink-soft); font-size: 17px; max-width: 34em; }
+
+  /* How it works: counterfoil strip laid on carbon paper */
+  .steps {
+    background-color: var(--carbon);
+    background-image:
+      repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 1px, transparent 1px 5px),
+      radial-gradient(80% 60% at 90% 0%, rgba(120,140,255,.18), transparent 70%),
+      linear-gradient(var(--carbon), var(--carbon-deep));
+    color: #eef0ff;
+  }
+  .steps .section-head h2 { color: #fff; }
+  .steps .section-head p { color: #cdd1f5; }
+  .steps ol {
+    list-style: none; padding: 0; margin: 0; counter-reset: s;
+    display: grid; grid-template-columns: 1fr;
+    filter: drop-shadow(0 20px 30px rgba(5, 8, 40, .55));
+  }
+  @media (min-width: 820px) { .steps ol { grid-template-columns: repeat(3, 1fr); } }
+  .steps li {
+    counter-increment: s; position: relative;
+    background: #fbe5e5; color: #1b2360;
+    padding: 28px 26px 32px;
+  }
+  .steps li + li { border-top: 2px dashed rgba(27,35,96,.32); }
+  @media (min-width: 820px) {
+    .steps li { padding: 36px 34px 42px; }
+    .steps li + li { border-top: 0; border-left: 2px dashed rgba(27,35,96,.32); }
+    .steps li:first-child { border-radius: 4px 0 0 4px; }
+    .steps li:last-child { border-radius: 0 4px 4px 0; }
+  }
+  @media (max-width: 819px) {
+    .steps li:first-child { border-radius: 4px 4px 0 0; }
+    .steps li:last-child { border-radius: 0 0 4px 4px; }
+  }
+  .steps li::before {
+    content: counter(s);
+    display: block; width: fit-content; min-width: 54px;
+    font: 400 62px/1 "Rozha One", Georgia, serif; color: #c22436;
+    margin-bottom: 16px; padding-bottom: 6px;
+    border-bottom: 3px double rgba(194,36,54,.45);
+  }
+  .steps h3 { font-size: 23px; margin-bottom: 8px; color: #1b2360; }
+  .steps p { margin: 0; color: #444a7c; font-size: 17px; }
+
+  /* FAQ: ruled entries, heading in its own column on wide screens */
+  .faq .wrap { display: grid; grid-template-columns: 1fr; gap: 0 64px; }
+  @media (min-width: 960px) {
+    .faq .wrap { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: start; }
+    .faq .section-head { position: sticky; top: 40px; }
+  }
+  .faq .list { max-width: 760px; border-top: 2px solid var(--ink); }
+  .faq details { border-bottom: 1px solid var(--rule-strong); }
+  .faq summary {
+    cursor: pointer; list-style: none;
+    padding: 18px 0; min-height: 68px;
+    font-weight: 600; font-size: 19px; line-height: 1.35; color: var(--ink);
+    display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    transition: color .2s;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { color: var(--red-ink); }
+  .faq summary::after {
+    content: "+"; flex: none;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 1.5px solid var(--red-ink); color: var(--red-ink);
+    font: 400 25px/1 "Rozha One", Georgia, serif; padding-top: 4px;
+    transition: transform .4s var(--ease-out), background-color .2s, color .2s;
+  }
+  .faq details[open] summary::after { transform: rotate(45deg); background: var(--red-ink); color: var(--paper-hi); }
+  .faq details p { margin: -2px 0 0; padding: 0 56px 26px 0; color: var(--ink-soft); font-size: 17px; max-width: 38em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .faq details[open] p { animation: unfold .45s var(--ease-out) both; }
+  }
+  @keyframes unfold { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  /* Final: the back cover */
+  .final { padding: 0; text-align: center; }
+  .final .wrap { max-width: none; padding: 0; }
+  .final .box {
+    position: relative; isolation: isolate;
+    background-color: var(--cloth);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+      radial-gradient(70% 90% at 50% 0%, rgba(255,255,255,.07), transparent 60%);
+    color: var(--on-cloth);
+    padding: 92px 32px 100px;
+  }
+  @media (min-width: 960px) { .final .box { padding: 136px 48px 144px; } }
+  .final .box::before, .final .box::after { content: ""; position: absolute; pointer-events: none; z-index: -1; }
+  .final .box::before { inset: var(--frame); border: 1px solid var(--gold-line); border-radius: 3px; }
+  .final .box::after { inset: calc(var(--frame) + 5px); border: 1px solid var(--gold-line-soft); }
+  .final h2 { font-size: clamp(42px, 8vw, 86px); color: var(--gold); max-width: 10em; margin: 0 auto; }
+  .final p { margin: 22px auto 36px; max-width: 28em; font-size: clamp(18px, 2vw, 21px); color: var(--on-cloth-soft); }
+  @media (max-width: 520px) { .final .btn { width: 100%; max-width: 340px; } }
+
+  footer { background: var(--spine); color: #f2c9cc; padding: 28px 0 36px; font-size: 16px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: center; }
+  footer a { color: var(--gold); }
+  footer a:focus-visible { outline-color: var(--gold); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Bill Book home"><span class="logo" aria-hidden="true">₹</span>Bill Book</a>
+    <nav>
+      <a class="hide-sm" href="#features">Features</a>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a class="btn small" href="https://bill-book-jade.vercel.app">Open app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="tag">Free · Works offline · No sign-up</span>
+        <h1>Billing for your shop, <em>right on your phone.</em></h1>
+        <p class="lead">Bill Book is a free billing app for small shops in India. Make a GST bill in a few taps, show a UPI QR code for the exact amount, and send the bill on WhatsApp.</p>
+        <div class="cta-row">
+          <a class="btn" href="https://bill-book-jade.vercel.app">Open Bill Book →</a>
+          <span class="note">Opens in your phone's browser. Nothing to download.</span>
+        </div>
+      </div>
+
+      <div class="bill-holder" aria-hidden="true">
+        <div class="receipt">
+          <div class="shop">Sharma General Store</div>
+          <div class="date">Bill #0142</div>
+          <hr>
+          <div class="row"><span>Toor Dal 1kg ×2</span><span>₹280</span></div>
+          <div class="row"><span>Sugar 1kg ×1</span><span>₹48</span></div>
+          <div class="row"><span>Tea 250g ×1</span><span>₹135</span></div>
+          <hr>
+          <div class="row dim"><span>Subtotal</span><span>₹463.00</span></div>
+          <div class="row dim"><span>GST 5%</span><span>₹23.15</span></div>
+          <hr>
+          <div class="row total"><span>Total</span><span>₹486.15</span></div>
+          <div class="qr">
+            <svg viewBox="0 0 21 21" shape-rendering="crispEdges" fill="currentColor">
+              <path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h1v1H8zM10 0h2v1h-2zM9 2h1v2H9zM11 3h2v1h-2zM8 5h1v1H8zM12 5h1v2h-1zM8 8h2v1H8zM11 8h1v1h-1zM13 8h3v1h-3zM18 8h2v1h-2zM0 8h2v1H0zM3 8h2v1H3zM1 10h2v1H1zM4 10h3v1H4zM9 10h3v1H9zM14 10h1v2h-1zM16 10h2v1h-2zM19 10h2v1h-2zM0 12h1v1H0zM5 12h2v1H5zM8 12h1v2H8zM10 12h2v1h-2zM17 12h2v2h-2zM20 12h1v1h-1zM10 14h1v1h-1zM12 14h3v1h-3zM16 15h1v1h-1zM19 15h2v1h-2zM9 16h2v1H9zM13 16h2v2h-2zM8 18h1v1H8zM10 18h2v1h-2zM16 18h2v1h-2zM20 18h1v3h-1zM9 20h3v1H9zM14 20h4v1h-4z"/>
+            </svg>
+            <small>Scan to pay ₹486.15 with any UPI app</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What is Bill Book?</h2>
+        <p>A simple billing app made for the shop counter. It runs in your phone's browser and you can install it on your home screen like any other app. It was made by Aditya Tomar, a first-year engineering student.</p>
+      </div>
+      <div class="facts">
+        <div class="fact"><strong>Completely free</strong><span>No charges, no plans, no hidden costs.</span></div>
+        <div class="fact"><strong>Works without internet</strong><span>Keep billing even when the network is down.</span></div>
+        <div class="fact"><strong>Your data stays with you</strong><span>Everything is saved on your phone. No account, no sign-up.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Features</h2>
+        <p>Everything a small shop needs to bill customers and get paid.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div>
+          <h3>Your item list</h3>
+          <p>Add your items with their prices once, then pick them when you make a bill.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div>
+          <h3>Bills in a few taps</h3>
+          <p>Tap the items, set quantities, done. GST is added for you automatically.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3"/></svg></div>
+          <h3>UPI QR for the exact amount</h3>
+          <p>Every bill shows a QR code with the total filled in. Customers scan with GPay, PhonePe or Paytm.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg></div>
+          <h3>Share on WhatsApp</h3>
+          <p>Send the bill to your customer as an image, straight from the app.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+          <h3>Sales at a glance</h3>
+          <p>The sales page shows your total for today and for this month.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+          <h3>Install like an app</h3>
+          <p>Add it to your home screen. It opens fast and works offline.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p>Three steps from opening the app to getting paid.</p>
+      </div>
+      <ol>
+        <li>
+          <h3>Add your items</h3>
+          <p>Open Bill Book on your phone and enter the things you sell with their prices.</p>
+        </li>
+        <li>
+          <h3>Make the bill</h3>
+          <p>Tap the items the customer is buying. Bill Book adds GST and shows the total.</p>
+        </li>
+        <li>
+          <h3>Get paid</h3>
+          <p>The customer scans the UPI QR code to pay. Share the bill on WhatsApp if they want a copy.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Common questions</h2>
+      </div>
+      <div class="list">
+        <details>
+          <summary>Is Bill Book really free?</summary>
+          <p>Yes. Bill Book is free to use.</p>
+        </details>
+        <details>
+          <summary>Do I need to create an account?</summary>
+          <p>No. There is no account and no sign-up. Just open the link and start billing.</p>
+        </details>
+        <details>
+          <summary>Does it work without internet?</summary>
+          <p>Yes. Once you have opened it, Bill Book works offline, so you can keep making bills when the network is down.</p>
+        </details>
+        <details>
+          <summary>Where is my data stored?</summary>
+          <p>All your items, bills and sales stay on your own phone. Nothing is sent to a server.</p>
+        </details>
+        <details>
+          <summary>Do I need to download it from the Play Store?</summary>
+          <p>No. It runs in your phone's browser. If you like, you can install it to your home screen from the browser so it opens like a normal app.</p>
+        </details>
+        <details>
+          <summary>Which payment apps can my customers use?</summary>
+          <p>The QR code on each bill is a standard UPI code, so customers can pay with GPay, PhonePe, Paytm or any other UPI app. The amount is already filled in.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <div class="box">
+        <h2>Start billing in a minute</h2>
+        <p>Free, works offline, and no sign-up. Open it on your phone and add your first item.</p>
+        <a class="btn" href="https://bill-book-jade.vercel.app">Open Bill Book →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Bill Book · Made by Aditya Tomar</span>
+    <a href="https://bill-book-jade.vercel.app">bill-book-jade.vercel.app</a>
+  </div>
+</footer>
+
+</body>
+</html>

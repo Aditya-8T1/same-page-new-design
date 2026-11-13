@@ -1,0 +1,12 @@
+Build a simple one-page website for Bill Book. Save it as before.html (one file).
+
+About the product:
+- Bill Book is a free billing app for small shops in India, made by Aditya Tomar, a first-year engineering student.
+- It runs in the phone's browser and can be installed like an app. It works without internet. All data stays on the phone; there is no account or sign-up.
+- You add items with prices, make a bill in a few taps, and it adds GST.
+- Each bill shows a UPI QR code for the exact amount, so customers pay by scanning with GPay, PhonePe or Paytm.
+- The bill can be shared on WhatsApp as an image.
+- A sales page shows today's and this month's totals.
+- Open it at https://bill-book-jade.vercel.app
+
+The page should explain what it is, list the features, say how it works in three steps, answer a few common questions, and have a button to open the app.

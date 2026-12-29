@@ -67,3 +67,9 @@ check_words.py             proves the words match
 process/                   both prompts, both replies, the product facts and each session's tool log
 screenshots/               laptop and phone, before and after
 ```
+
+## Licence
+
+Copyright © 2026 Aditya Tomar. All rights reserved.
+
+This repository is public so the work can be viewed as part of my portfolio. It is not open source: please don't copy, reuse or resubmit it without my permission. Details are in [LICENSE](LICENSE). The impeccable design skill under .claude/skills is its authors' work and keeps its own Apache 2.0 licence.
